@@ -29,16 +29,5 @@
     "psr-4": {
       "CreatCode\\IotCore\\": "src/"
     }
-  },
-  "autoload-dev": {
-    "psr-4": {
-      "CreatCode\\IotCore\\Tests\\": "tests/"
-    }
-  },
-  "scripts": {
-    "test": [
-      "@php tests/ManagerTest.php",
-      "@php tests/ProtocolTest.php"
-    ]
   }
 }

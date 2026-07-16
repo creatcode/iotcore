@@ -44,8 +44,7 @@ class ModbusTcpProtocol extends BaseProtocol
             $type = $tag;
             $data = $buffer;
         }
-        $protocol = static::protocolName();
-        return compact('type', 'data', 'protocol');
+        return compact('type', 'data');
     }
 
     public static function getFrameLength($binaryData)

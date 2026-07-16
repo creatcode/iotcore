@@ -75,7 +75,7 @@ return [
 
 ### 新增协议
 
-每个协议必须自行定义非空的 `PROTOCOL_NAME` 常量，并实现 `inputPayload()` 和 `decodePayload()`。请不要实现 `input()`：它由 `BaseProtocol` 锁定并统一处理拆包入口。协议类会在首次使用时校验 `PROTOCOL_NAME` 是否由子类自行定义，校验结果会在当前常驻进程中缓存。
+每个协议应定义非空的 `PROTOCOL_NAME` 常量，并实现 `inputPayload()` 和 `decodePayload()`。请不要实现 `input()`：它由 `BaseProtocol` 锁定并统一处理拆包入口；标识缺失或为空时会关闭当前连接。
 
 ```php
 class CustomProtocol extends \CreatCode\IotCore\Protocol\BaseProtocol
@@ -92,7 +92,6 @@ class CustomProtocol extends \CreatCode\IotCore\Protocol\BaseProtocol
         return [
             'type' => 'report',
             'data' => bin2hex($buffer),
-            'protocol' => static::protocolName(),
         ];
     }
 }

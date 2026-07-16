@@ -65,7 +65,6 @@ class LoRaProtocol extends BaseProtocol
             $type = 'ping';
         }
         $data = bin2hex($buffer);
-        $protocol = static::protocolName();
-        return compact('type', 'data', 'protocol');
+        return compact('type', 'data');
     }
 }

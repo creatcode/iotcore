@@ -64,8 +64,7 @@ class ModbusRtuProtocol extends BaseProtocol
             $type = $tag;
             $data = $buffer;
         }
-        $protocol = static::protocolName();
-        return compact('type', 'data', 'protocol');
+        return compact('type', 'data');
     }
 
     public static function getFrameLength($binaryData)
@@ -107,17 +106,39 @@ class ModbusRtuProtocol extends BaseProtocol
         return $crc;
     }
 
-    private static function shouldCheckCrc(): bool
+    /**
+     * 判断是否启用 Modbus RTU CRC 校验。
+     *
+     * 默认关闭，以兼容非标准设备报文。配置保存在内存数组中，无需额外缓存。
+     */
+    protected static function shouldCheckCrc(): bool
     {
         $value = static::protocolConfig('rtu_crc_check', false);
         if (is_bool($value)) {
             return $value;
         }
-        return !in_array(strtolower(trim((string) $value)), ['', '0', 'false', 'off', 'no', 'close'], true);
+
+        if (is_numeric($value)) {
+            return (int) $value !== 0;
+        }
+
+        if (!is_string($value)) {
+            return false;
+        }
+
+        $value = strtolower(trim($value));
+        return $value !== '' && !in_array($value, ['0', 'false', 'off', 'no', 'close'], true);
     }
 
-    private static function checkCrc(string $buffer, int $frameLength): bool
+    /**
+     * 校验完整 Modbus RTU 帧的 CRC16。
+     */
+    protected static function checkCrc(string $buffer, int $frameLength): bool
     {
+        if ($frameLength < 4 || strlen($buffer) < $frameLength) {
+            return false;
+        }
+
         $crc = self::crc16Modbus(substr($buffer, 0, $frameLength - 2));
         $received = ord($buffer[$frameLength - 2]) | (ord($buffer[$frameLength - 1]) << 8);
         return $crc === $received;
