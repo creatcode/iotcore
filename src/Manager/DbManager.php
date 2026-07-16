@@ -29,6 +29,13 @@ final class DbManager
     /** @var callable|null */
     private $logger;
 
+    /**
+     * 创建数据库连接管理器。
+     *
+     * @param ConnectionProviderInterface $provider 宿主项目提供的连接适配器。
+     * @param int $pingInterval 两次探活之间的最小间隔，单位为秒。
+     * @param callable|null $logger 可选的异常日志回调。
+     */
     public function __construct(ConnectionProviderInterface $provider, int $pingInterval = 30, callable $logger = null)
     {
         $this->provider = $provider;
@@ -116,6 +123,12 @@ final class DbManager
         }
     }
 
+    /**
+     * 判断异常是否由数据库连接不可用引起。
+     *
+     * @param \Throwable $exception 待识别的异常。
+     * @return bool 是连接异常时返回 true。
+     */
     private function isConnectionException(\Throwable $exception): bool
     {
         $message = strtolower($exception->getMessage());
@@ -128,6 +141,13 @@ final class DbManager
         return false;
     }
 
+    /**
+     * 将连接管理器运行信息交由宿主项目记录。
+     *
+     * 未配置日志回调时静默忽略，避免日志能力影响连接恢复流程。
+     *
+     * @param string $message 日志内容。
+     */
     private function log(string $message): void
     {
         if ($this->logger !== null) {

@@ -26,6 +26,13 @@ final class RedisManager
     /** @var callable|null */
     private $logger;
 
+    /**
+     * 创建 Redis 连接管理器。
+     *
+     * @param ConnectionProviderInterface $provider 宿主项目提供的连接适配器。
+     * @param int $pingInterval 两次探活之间的最小间隔，单位为秒。
+     * @param callable|null $logger 可选的异常日志回调。
+     */
     public function __construct(ConnectionProviderInterface $provider, int $pingInterval = 15, callable $logger = null)
     {
         $this->provider = $provider;
@@ -121,7 +128,13 @@ final class RedisManager
         return $this->connection(true);
     }
 
-    /** @return mixed */
+    /**
+     * 获取 Redis 连接，并按设定间隔执行探活。
+     *
+     * @param bool $reconnect 是否强制获取新连接。
+     * @return mixed 宿主项目提供的 Redis 客户端连接。
+     * @throws \Throwable 获取连接或探活失败时抛出异常。
+     */
     public function connection(bool $reconnect = false)
     {
         $connection = $this->provider->getConnection($reconnect);
@@ -173,6 +186,12 @@ final class RedisManager
         }
     }
 
+    /**
+     * 判断异常是否由 Redis 连接不可用引起。
+     *
+     * @param \Throwable $exception 待识别的异常。
+     * @return bool 是连接异常时返回 true。
+     */
     private function isConnectionException(\Throwable $exception): bool
     {
         $message = strtolower($exception->getMessage());
@@ -184,6 +203,13 @@ final class RedisManager
         return false;
     }
 
+    /**
+     * 将 Redis 连接管理器运行信息交由宿主项目记录。
+     *
+     * 未配置日志回调时静默忽略，避免日志能力影响连接恢复流程。
+     *
+     * @param string $message 日志内容。
+     */
     private function log(string $message): void
     {
         if ($this->logger !== null) {

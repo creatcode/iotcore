@@ -27,6 +27,13 @@ class ModbusRtuProtocol extends BaseProtocol
     /** @var array|null */
     private static $crcTable;
 
+    /**
+     * 判断 Modbus RTU 缓冲区是否包含完整且有效的报文。
+     *
+     * @param string $buffer 当前接收缓冲区。
+     * @param ConnectionInterface $connection 当前客户端连接。
+     * @return int 完整帧长度；数据不足或非法连接时返回 0。
+     */
     protected static function inputPayload($buffer, ConnectionInterface $connection)
     {
         $length = strlen($buffer);
@@ -55,6 +62,12 @@ class ModbusRtuProtocol extends BaseProtocol
         return $frameLength;
     }
 
+    /**
+     * 将 Modbus RTU 报文解析为统一的数据结构。
+     *
+     * @param string $buffer 完整二进制报文。
+     * @return array 包含报文类型和数据内容。
+     */
     protected static function decodePayload($buffer): array
     {
         $tag = substr($buffer, 0, 4);
@@ -67,6 +80,12 @@ class ModbusRtuProtocol extends BaseProtocol
         return compact('type', 'data');
     }
 
+    /**
+     * 根据功能码和字节计数计算 Modbus RTU 完整帧长度。
+     *
+     * @param string $binaryData 至少包含从站地址、功能码和长度字段的报文。
+     * @return int 合法帧长度；无法识别或长度非法时返回 -1。
+     */
     public static function getFrameLength($binaryData)
     {
         $functionCode = ord($binaryData[1]);
@@ -95,6 +114,13 @@ class ModbusRtuProtocol extends BaseProtocol
         }
     }
 
+    /**
+     * 计算指定数据的 Modbus CRC16 校验值。
+     *
+     * @param string $data 待计算的二进制数据。
+     * @param int|null $length 参与计算的字节数；为空时使用全部数据。
+     * @return int 16 位 CRC 校验值。
+     */
     public static function crc16Modbus(string $data, int $length = null)
     {
         self::initCrcTable();
@@ -144,6 +170,11 @@ class ModbusRtuProtocol extends BaseProtocol
         return $crc === $received;
     }
 
+    /**
+     * 延迟初始化 Modbus CRC16 查找表。
+     *
+     * 查找表在进程生命周期内仅生成一次，供 CRC 计算复用。
+     */
     private static function initCrcTable(): void
     {
         if (self::$crcTable !== null) {

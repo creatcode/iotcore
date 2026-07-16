@@ -86,6 +86,12 @@ abstract class BaseProtocol
         return hex2bin($buffer);
     }
 
+    /**
+     * 根据特殊报文标签获取配置的完整帧长度。
+     *
+     * @param string $tag 报文前四字节标识。
+     * @return int|null 已配置时返回帧长度；未配置时返回 null。
+     */
     protected static function extraPacketLength(string $tag): ?int
     {
         $extraPackets = static::$config['extra_packets'] ?? [];
@@ -93,11 +99,24 @@ abstract class BaseProtocol
         return array_key_exists($tag, $extraPackets) ? (int) $extraPackets[$tag] : null;
     }
 
+    /**
+     * 读取协议配置项。
+     *
+     * @param string $name 配置项名称。
+     * @param mixed $default 配置不存在时使用的默认值。
+     * @return mixed 配置值或默认值。
+     */
     protected static function protocolConfig(string $name, $default = null)
     {
         return array_key_exists($name, static::$config) ? static::$config[$name] : $default;
     }
 
+    /**
+     * 关闭不符合协议格式的连接。
+     *
+     * @param ConnectionInterface $connection 当前客户端连接。
+     * @return int 固定返回 0，表示不继续处理当前缓冲区。
+     */
     protected static function closeInvalidConnection(ConnectionInterface $connection): int
     {
         $connection->close();

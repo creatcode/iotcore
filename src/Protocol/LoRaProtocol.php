@@ -16,6 +16,13 @@ class LoRaProtocol extends BaseProtocol
     const SCHEME = 0x11;
     const PROTOCOL_NAME = 'lora';
 
+    /**
+     * 判断 LoRa 缓冲区是否包含校验通过的完整帧。
+     *
+     * @param string $buffer 当前接收缓冲区。
+     * @param ConnectionInterface $connection 当前客户端连接。
+     * @return int 完整帧长度；数据不足或非法连接时返回 0。
+     */
     protected static function inputPayload($buffer, ConnectionInterface $connection)
     {
         $length = strlen($buffer);
@@ -55,6 +62,12 @@ class LoRaProtocol extends BaseProtocol
         return $frameLength;
     }
 
+    /**
+     * 解析 LoRa 报文并识别上报、设备标识和心跳类型。
+     *
+     * @param string $buffer 完整二进制报文。
+     * @return array 包含报文类型和十六进制数据。
+     */
     protected static function decodePayload($buffer): array
     {
         $type = 'report';

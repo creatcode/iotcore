@@ -14,6 +14,13 @@ class TemperatureProtocol extends BaseProtocol
     const REPORT_PACKET_SIZE = 7;
     const PROTOCOL_NAME = 'temp';
 
+    /**
+     * 判断温度协议缓冲区是否已包含完整报文。
+     *
+     * @param string $buffer 当前接收缓冲区。
+     * @param ConnectionInterface $connection 当前客户端连接。
+     * @return int 完整帧长度；数据不足或非法连接时返回 0。
+     */
     protected static function inputPayload($buffer, ConnectionInterface $connection)
     {
         $length = strlen($buffer);
@@ -36,6 +43,12 @@ class TemperatureProtocol extends BaseProtocol
         return $length < $frameLength ? 0 : $frameLength;
     }
 
+    /**
+     * 将温度协议报文解析为统一的数据结构。
+     *
+     * @param string $buffer 完整二进制报文。
+     * @return array 包含报文类型和数据内容。
+     */
     protected static function decodePayload($buffer): array
     {
         $tag = substr($buffer, 0, 4);
@@ -48,6 +61,12 @@ class TemperatureProtocol extends BaseProtocol
         return compact('type', 'data');
     }
 
+    /**
+     * 校验温度上报报文的累加校验和。
+     *
+     * @param string $binaryData 待校验的二进制报文。
+     * @return int|false 校验通过时返回固定帧长度，否则返回 false。
+     */
     public static function validateReportPacket($binaryData)
     {
         $checksum = 0;
